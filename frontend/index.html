@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voice Chat Interface</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Phosphor Icons for the mic button -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+</head>
+<body>
+    <div class="app-container initial-state" id="appContainer">
+        <!-- Top Section: Main Content Area -->
+        <div class="top-section">
+            <!-- Left: Message Display -->
+            <div class="message-display panel-bubble" id="messageDisplay">
+            </div>
+
+            <!-- Right: Latency and Metrics -->
+            <div class="metrics-panel panel-bubble">
+                <h2>System Stats</h2>
+                
+                <div class="metric-item">
+                    <div class="metric-label">Network Latency</div>
+                    <div class="metric-value" id="latencyValue">-- ms</div>
+                </div>
+                
+                <div class="metric-item">
+                    <div class="metric-label">Model Status</div>
+                    <div class="metric-value success">Active</div>
+                </div>
+
+                <div class="metric-item">
+                    <div class="metric-label">Audio Input</div>
+                    <div class="metric-value" id="micStatus">Inactive</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Section: Message Bar -->
+        <div class="bottom-section">
+            <div class="message-bar-bubble">
+                <input type="text" id="textInput" placeholder="Type a message or click the mic to speak...">
+                <button id="actionBtn" class="action-btn mic-btn" title="Toggle Microphone">
+                    <i id="actionIcon" class="ph ph-microphone"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for Source Info -->
+    <div id="sourceModal" class="modal">
+        <div class="modal-content panel-bubble">
+            <div class="modal-header">
+                <h3>Message Source Information</h3>
+                <button class="close-btn" onclick="closeModal()"><i class="ph ph-x"></i></button>
+            </div>
+            <div class="modal-body" id="modalContent">
+                <!-- Content injected via JS -->
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
