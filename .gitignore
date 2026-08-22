@@ -25,3 +25,19 @@ data/raw/
 # OS
 .DS_Store
 Thumbs.db
+
+# Virtual Environment
+.venv/
+__pycache__/
+*.pyc
+
+# Environment secrets
+.env
+
+# Large raw & processed data (Do not commit to GitHub)
+data/raw/
+data/processed/
+data/onnx/
+data/index/faiss_index.bin
+
+# Keep only lightweight metadata if needed, or build artifacts in build steps

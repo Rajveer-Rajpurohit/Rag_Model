@@ -2,15 +2,20 @@ import duckdb
 import json
 from pathlib import Path
 
+
 DATASET_PATH = "data/raw/hintrain.parquet"
 
-SAMPLE_SIZE = 10000
+SAMPLE_SIZE = 50_000
 
-OUTPUT_PATH = Path("data/processed/corpus_sample.jsonl")
+OUTPUT_PATH = Path(
+    "data/processed/retrieval_source_50k.jsonl"
+)
 
 
 def main():
-    print("BUILDING CONTROLLED CORPUS....")
+    print("=" * 60)
+    print("BUILDING RETRIEVAL SOURCE CORPUS")
+    print("=" * 60)
 
     connection = duckdb.connect()
 
@@ -21,6 +26,9 @@ def main():
             Eng_Query,
             Answer,
             Eng_Answer,
+            query_type,
+            source_lang,
+            target_lang,
             passages.Translated_passages,
             passages.English_passages,
             passages.is_selected
@@ -28,50 +36,84 @@ def main():
         LIMIT {SAMPLE_SIZE}
     """
 
-    print(f"Fetching {SAMPLE_SIZE} rows.......")
+    print(f"Fetching {SAMPLE_SIZE:,} rows from local Parquet...")
 
     rows = connection.execute(query).fetchall()
 
-    print(f"Rows Fetched : {len(rows)}")
+    print(f"Rows fetched: {len(rows):,}")
 
     OUTPUT_PATH.parent.mkdir(
         parents=True,
         exist_ok=True
     )
 
-    with open(OUTPUT_PATH, "w", encoding="utf-8") as file:
+    total_passages = 0
+    total_selected = 0
+    total_non_selected = 0
+    rows_with_selected = 0
+    rows_without_selected = 0
+
+    with open(
+        OUTPUT_PATH,
+        "w",
+        encoding="utf-8"
+    ) as file:
 
         for row in rows:
 
             query_id = row[0]
-            query = row[1]
+            query_text = row[1]
             eng_query = row[2]
             answer = row[3]
             eng_answer = row[4]
+            query_type = row[5]
+            source_lang = row[6]
+            target_lang = row[7]
 
-            translated_passages = row[5]
-            english_passages = row[6]
-            is_selected = row[7]
+            translated_passages = row[8]
+            english_passages = row[9]
+            is_selected = row[10]
 
-            selected_passages = []
+            selected_count = 0
+
+            passages = []
 
             for i in range(len(is_selected)):
 
-                if is_selected[i] == 1:
+                selected = int(is_selected[i])
 
-                    selected_passages.append({
-                        "hindi": translated_passages[i],
-                        "english": english_passages[i],
-                        "is_selected": 1
-                    })
+                passage = {
+                    "passage_id": i,
+                    "hindi": translated_passages[i],
+                    "english": english_passages[i],
+                    "is_selected": selected
+                }
+
+                passages.append(passage)
+
+                total_passages += 1
+
+                if selected == 1:
+                    total_selected += 1
+                    selected_count += 1
+                else:
+                    total_non_selected += 1
+
+            if selected_count > 0:
+                rows_with_selected += 1
+            else:
+                rows_without_selected += 1
 
             record = {
                 "query_id": query_id,
-                "query": query,
+                "query": query_text,
                 "eng_query": eng_query,
                 "answer": answer,
                 "eng_answer": eng_answer,
-                "selected_passages": selected_passages
+                "query_type": query_type,
+                "source_lang": source_lang,
+                "target_lang": target_lang,
+                "passages": passages
             }
 
             file.write(
@@ -82,7 +124,19 @@ def main():
             )
 
     connection.close()
-    print("Corpus Saved to : ")
+
+    print()
+    print("=" * 60)
+    print("CORPUS BUILD COMPLETE")
+    print("=" * 60)
+    print(f"Rows written:                 {len(rows):,}")
+    print(f"Rows with selected passage:   {rows_with_selected:,}")
+    print(f"Rows without selected:        {rows_without_selected:,}")
+    print(f"Total passages:               {total_passages:,}")
+    print(f"Selected passages:            {total_selected:,}")
+    print(f"Non-selected passages:        {total_non_selected:,}")
+    print()
+    print(f"Output file:")
     print(OUTPUT_PATH)
 
 
